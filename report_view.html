@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block body %}
+<div class="card"><h1>تقرير {{ r.report_no or '(مسودة)' }}</h1>
+<p><span class="mono">{{ r.reference_no }}</span> — {{ r.title }} · الإصدار {{ r.version }} · الحالة: <span class="badge">{{ r.status }}</span></p>
+<h2>ملاحظات الفاحص</h2><p style="white-space:pre-wrap">{{ r.findings }}</p>
+{% if r.review_note %}<div class="note">ملاحظات المشرف: {{ r.review_note }}</div>{% endif %}
+{% if r.pdf_sha256 %}<h2>بصمة التقرير</h2><p class="mono">SHA-256: {{ r.pdf_sha256 }}</p><p class="mono">Ed25519: {{ r.signature }}</p>
+<a class="btn" href="{{ url_for('report_pdf', rid=r.id) }}">تنزيل PDF</a>{% endif %}
+{% if r.status == 'revoked' %}<p class="bad">ملغى: {{ r.revoked_reason }}</p>{% endif %}</div>
+{% if r.status == 'draft' and can('write_report') and r.author_id == user.id %}<form method="post" action="{{ url_for('report_submit', rid=r.id) }}">{{ csrf() }}<button>تقديم للمشرف</button></form>{% endif %}
+{% if r.status == 'submitted' and can('approve_report') %}<div class="card"><h2>قرار المشرف</h2>
+<form method="post" action="{{ url_for('report_approve', rid=r.id) }}">{{ csrf() }}<button>اعتماد</button></form><br>
+<form method="post" action="{{ url_for('report_return', rid=r.id) }}">{{ csrf() }}<label>رد مع ملاحظات</label><input name="note" minlength="3" maxlength="500"><p><button class="sec">رد للفاحص</button></p></form></div>{% endif %}
+{% if r.status == 'approved' and can('revoke_report') %}<div class="card"><h2>إلغاء التقرير</h2>
+<form method="post" action="{{ url_for('report_revoke', rid=r.id) }}">{{ csrf() }}<label>السبب (إلزامي)</label><input name="reason" minlength="3" maxlength="500" required><p><button class="danger">إلغاء</button></p></form></div>{% endif %}
+{% endblock %}

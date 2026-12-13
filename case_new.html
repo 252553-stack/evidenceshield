@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block body %}<div class="card"><h1>إنشاء قضية (F3)</h1>
+<form method="post">{{ csrf() }}
+<label>الرقم المرجعي (من نظام الوحدة)</label><input name="reference_no" class="ltr" required>
+<label>العنوان</label><input name="title" required>
+<label>نوع الجريمة</label><select name="crime_type">{% for t in crime_types %}<option>{{ t }}</option>{% endfor %}</select>
+<p><button>حفظ</button> <a class="btn sec" href="{{ url_for('index') }}">إلغاء</a></p></form></div>{% endblock %}

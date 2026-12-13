@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvidenceShield</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header><div class="brand"><div class="logo">🛡</div><div><b>EvidenceShield</b><small>إدارة الأدلة الرقمية وسلسلة الحيازة</small></div></div>
+<nav>{% if user %}<a href="{{ url_for('index') }}">الرئيسية</a>
+{% if can('view_audit') %}<a href="{{ url_for('audit') }}">سجل التدقيق</a>{% endif %}
+{% if can('manage_users') %}<a href="{{ url_for('users') }}">المستخدمون</a>{% endif %}
+<span class="who">{{ user.username }} · {{ ROLE_AR[user.role] }}</span>
+<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="sec" style="padding:4px 14px">خروج</button></form>{% endif %}</nav></header>
+<main>
+{% for cat,m in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main></body></html>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block body %}<div class="card"><h1>تسجيل عنصر دليل جديد (F4)</h1>
+<p>القضية: <b class="mono">{{ case.reference_no }}</b> — {{ case.title }}</p>
+<form method="post" enctype="multipart/form-data">{{ csrf() }}
+<label>المصدر</label><input name="source" required minlength="3" maxlength="200" value="{{ request.form.source }}">
+<label>طريقة الحصول</label><select name="acquisition_method">{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select>
+<label>سُلِّم بواسطة</label><input name="delivered_by" required minlength="3" maxlength="100" value="{{ request.form.delivered_by }}">
+<label>وصف الجهاز (اختياري)</label><input name="device_description" maxlength="300" value="{{ request.form.device_description }}">
+<label>الملف (JPEG / PNG / PDF، حتى 20MB)</label><input type="file" name="file" required accept=".jpg,.jpeg,.png,.pdf">
+<p class="note">البصمات والتشفير ومسار التخزين يولّدها النظام ولا تُدخل يدوياً.</p>
+<p><button>حفظ</button> <a class="btn sec" href="{{ url_for('case_view', cid=case.id) }}">إلغاء</a></p></form></div>{% endblock %}

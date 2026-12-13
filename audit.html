@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h1>فحص سلسلة الأحداث</h1>
+{% if ok %}<p class="good">✔ {{ msg }}</p>{% else %}<p class="bad">✘ {{ msg }}</p>{% endif %}</div>
+<div class="card"><h2>آخر الأحداث</h2><table><tr><th>seq</th><th>الحدث</th><th>المنفذ</th><th>عنصر</th><th>الوقت</th><th>بصمة الحدث</th></tr>
+{% for e in events %}<tr {% if at and e.seq == at %}style="background:#fde8e8"{% endif %}><td>{{ e.seq }}</td><td>{{ e.event_type }}</td><td>{{ e.actor or '-' }}</td><td>{{ e.item_id or '-' }}</td><td class="mono">{{ e.timestamp }}</td><td class="mono">{{ e.event_hash[:16] }}…</td></tr>{% endfor %}</table></div>
+{% endblock %}

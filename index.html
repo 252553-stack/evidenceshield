@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+{% if pending %}<div class="note">لديك {{ pending|length }} نقل حيازة بانتظار تأكيدك:
+{% for p in pending %}<a href="{{ url_for('item_view', iid=p.id) }}">عنصر #{{ p.id }}</a> {% endfor %}</div><br>{% endif %}
+{% if reports %}<div class="card"><h2>تقارير بانتظار الاعتماد</h2><table><tr><th>القضية</th><th>الإصدار</th><th></th></tr>
+{% for r in reports %}<tr><td class="mono">{{ r.reference_no }}</td><td>{{ r.version }}</td><td><a href="{{ url_for('report_view', rid=r.id) }}">مراجعة</a></td></tr>{% endfor %}</table></div>{% endif %}
+<div class="stats"><div class="stat"><b>{{ cases|length }}</b><span>القضايا المتاحة لك</span></div><div class="stat"><b>{{ reports|length }}</b><span>تقارير بانتظار الاعتماد</span></div><div class="stat"><b>{{ pending|length }}</b><span>نقل حيازة بانتظار تأكيدك</span></div></div>
+<div class="card"><div class="row between"><h1>القضايا</h1>
+{% if can('create_case') %}<a class="btn" href="{{ url_for('case_new') }}">+ قضية جديدة</a>{% endif %}</div>
+<table><tr><th>الرقم المرجعي</th><th>العنوان</th><th>نوع الجريمة</th><th>الحالة</th><th></th></tr>
+{% for c in cases %}<tr><td class="mono">{{ c.reference_no }}</td><td>{{ c.title }}</td><td>{{ c.crime_type }}</td><td>{{ c.status }}</td>
+<td><a href="{{ url_for('case_view', cid=c.id) }}">فتح</a></td></tr>{% else %}<tr><td colspan="5">لا توجد قضايا</td></tr>{% endfor %}</table></div>
+{% endblock %}

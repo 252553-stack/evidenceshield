@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block body %}
+<div class="card"><h1>عنصر دليل #{{ item.id }}</h1>
+<p>المصدر: {{ item.source }} · الحصول: {{ item.acquisition_method }} · سلّمه: {{ item.delivered_by }}<br>الجهاز: {{ item.device_description or '-' }} · الاستلام: <span class="mono">{{ item.received_at }}</span></p>
+<a class="btn sec" href="{{ url_for('case_view', cid=item.case_id) }}">القضية</a></div>
+
+{% for f in files %}<div class="card"><h2>الملف: {{ f.original_name }}</h2>
+<table><tr><th>النوع الحقيقي</th><td class="mono">{{ f.real_type }}</td><th>الحجم</th><td>{{ f.size }} بايت</td></tr>
+<tr><th>SHA-256</th><td colspan="3" class="mono">{{ f.sha256 }}</td></tr><tr><th>MD5</th><td colspan="3" class="mono">{{ f.md5 }}</td></tr>
+<tr><th>pHash</th><td colspan="3" class="mono">{{ f.phash or '-' }}</td></tr></table>
+<div class="blurwrap"><div class="blur"></div><span>🔒 محتوى مموَّه — الكشف يتطلب سبباً يُسجَّل</span></div>
+<div class="row"><a class="btn sec" href="{{ url_for('file_reveal', fid=f.id) }}">كشف الملف</a>
+{% if can('run_analysis') %}<form method="post" action="{{ url_for('file_analyze', fid=f.id) }}">{{ csrf() }}<button>تشغيل التحليل</button></form>{% endif %}</div>
+{% for a in anal[f.id] %}<details style="margin-top:8px"><summary>نتيجة: {{ a.type }}</summary><pre class="mono" style="white-space:pre-wrap">{{ a.result_json }}</pre></details>{% endfor %}
+</div>{% endfor %}
+
+{% if pending %}<div class="note">نقل حيازة معلّق إلى المستخدم رقم {{ pending.to_user }}</div>
+{% if user.id == pending.to_user %}<form method="post" action="{{ url_for('item_confirm', iid=item.id) }}">{{ csrf() }}<p><button>تأكيد استلام الحيازة</button></p></form>{% endif %}
+{% elif can('transfer_custody') and user.id == item.current_custodian %}
+<div class="card"><h2>نقل الحيازة (F5)</h2><form method="post" action="{{ url_for('item_transfer', iid=item.id) }}">{{ csrf() }}
+<label>إلى</label><select name="to_user">{% for t in targets %}<option value="{{ t.id }}">{{ t.username }} ({{ ROLE_AR[t.role] }})</option>{% endfor %}</select>
+<label>السبب</label><input name="reason" required minlength="3" maxlength="200"><p><button>طلب النقل</button></p></form></div>{% endif %}
+
+<div class="card"><h2>سجل الحيازة والأحداث</h2><table><tr><th>seq</th><th>الحدث</th><th>المنفذ</th><th>السبب</th><th>الوقت</th></tr>
+{% for e in events %}<tr><td>{{ e.seq }}</td><td>{{ e.event_type }}</td><td>{{ e.actor }}</td><td>{{ e.reason or '-' }}</td><td class="mono">{{ e.timestamp }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

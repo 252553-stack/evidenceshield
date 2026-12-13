@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block body %}<div class="card"><h1>كتابة نتائج التقرير (F7)</h1>
+<p>القضية: <b class="mono">{{ case.reference_no }}</b> — {{ case.title }}</p>
+<form method="post">{{ csrf() }}<label>ملاحظات الفاحص ونتائجه</label>
+<textarea name="findings" rows="9" required minlength="10" maxlength="5000">{{ request.form.findings }}</textarea>
+<p><button>حفظ كمسودة</button></p></form></div>{% endblock %}

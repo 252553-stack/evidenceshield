@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block body %}
+<div class="card"><div class="row" style="justify-content:space-between"><div>
+<h1>{{ case.title }}</h1><span class="mono">{{ case.reference_no }}</span> · <span class="badge">{{ case.crime_type }}</span></div>
+<div class="row">{% if can('register_evidence') %}<a class="btn" href="{{ url_for('item_new', cid=case.id) }}">+ تسجيل دليل</a>{% endif %}
+{% if can('write_report') %}<a class="btn sec" href="{{ url_for('report_new', cid=case.id) }}">+ تقرير</a>{% endif %}</div></div></div>
+
+<div class="card"><h2>عناصر الدليل</h2><table><tr><th>#</th><th>المصدر</th><th>طريقة الحصول</th><th>سلّمه</th><th>وقت الاستلام</th><th></th></tr>
+{% for i in items %}<tr><td>{{ i.id }}</td><td>{{ i.source }}</td><td>{{ i.acquisition_method }}</td><td>{{ i.delivered_by }}</td><td class="mono">{{ i.received_at }}</td>
+<td><a href="{{ url_for('item_view', iid=i.id) }}">فتح</a></td></tr>{% else %}<tr><td colspan="6">لا توجد عناصر</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2>الكيانات المستخرجة (مقترحات تحتاج مراجعة)</h2>
+<table><tr><th>النوع</th><th>القيمة</th><th>الموحدة</th><th>الحالة</th><th>المراجعة</th></tr>
+{% for e in ents %}<tr><td>{{ e.entity_type }}</td><td class="mono">{{ e.value }}</td><td class="mono">{{ e.normalized_value }}</td><td><span class="badge">{{ e.status }}</span></td>
+<td>{% if can('review_entities') %}<form method="post" action="{{ url_for('entity_review', eid=e.id) }}" class="row">{{ csrf() }}
+<button name="decision" value="confirmed">تأكيد</button><button class="sec" name="decision" value="rejected">رفض</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">لا توجد كيانات بعد (شغّل التحليل من صفحة العنصر)</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2>روابط القضايا (خيوط تحقيق وليست دليلاً)</h2>
+<table><tr><th>القضيتان</th><th>الأساس</th><th>التفصيل</th><th>الحالة</th><th>المراجعة</th></tr>
+{% for l in links %}<tr><td class="mono">{{ l.ra }} ↔ {{ l.rb }}</td><td>{{ l.link_basis }}</td><td class="mono">{{ l.detail }}</td><td><span class="badge">{{ l.status }}</span></td>
+<td>{% if can('review_entities') %}<form method="post" action="{{ url_for('link_review', lid=l.id) }}" class="row">{{ csrf() }}<input type="hidden" name="back" value="{{ case.id }}">
+<button name="decision" value="confirmed">تأكيد</button><button class="sec" name="decision" value="rejected">رفض</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">لا توجد روابط</td></tr>{% endfor %}</table>
+<p class="note">التطابق لا يعني بالضرورة أنه الشخص نفسه، والمحقق البشري هو من يقرر.</p></div>
+
+<div class="card"><h2>التقارير</h2><table><tr><th>الإصدار</th><th>الحالة</th><th>رقم التقرير</th><th></th></tr>
+{% for r in reps %}<tr><td>{{ r.version }}</td><td><span class="badge">{{ r.status }}</span></td><td class="mono">{{ r.report_no or '-' }}</td>
+<td><a href="{{ url_for('report_view', rid=r.id) }}">فتح</a></td></tr>{% else %}<tr><td colspan="4">لا توجد تقارير</td></tr>{% endfor %}</table></div>
+{% endblock %}

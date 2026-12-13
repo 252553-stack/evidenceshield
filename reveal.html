@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}
+{% block body %}<div class="card"><h1>كشف الدليل</h1>
+<div class="blur">محتوى مموَّه — {{ f.original_name }}</div>
+<form method="post">{{ csrf() }}<label>سبب الكشف (إلزامي، يُسجَّل في سجل التدقيق)</label>
+<input name="reason" required minlength="3" maxlength="200">
+<p><button>كشف</button> <a class="btn sec" href="{{ url_for('item_view', iid=item.id) }}">رجوع</a></p></form></div>{% endblock %}
