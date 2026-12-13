@@ -1,0 +1,13 @@
+flask
+flask-wtf
+bcrypt
+cryptography
+python-magic
+pillow
+imagehash
+pytesseract
+qrcode
+reportlab
+arabic-reshaper
+python-bidi
+pytest

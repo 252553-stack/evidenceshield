@@ -1,0 +1,8 @@
+instance/
+demo_data/
+.env
+*.key
+*.pem
+*.db
+__pycache__/
+.pytest_cache/
